@@ -1,0 +1,56 @@
+services:
+  assistant:
+    build:
+      context: ./assistant
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - SQLITE_PATH=/data/jarvis.sqlite
+      - ASSISTANT_HOST=0.0.0.0
+      - ASSISTANT_PORT=8000
+    volumes:
+      - ./data:/data
+      - ./logs:/logs
+    restart: unless-stopped
+
+  bot:
+    build:
+      context: ./bot
+    depends_on:
+      - assistant
+    env_file:
+      - .env
+    environment:
+      - ASSISTANT_BASE_URL=http://assistant:8000
+    volumes:
+      - ./data:/data
+      - ./logs:/logs
+    restart: unless-stopped
+    profiles: ["telegram"]
+
+  stt:
+    build:
+      context: ./voice/stt
+    ports:
+      - "9001:9001"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+      - ./logs:/logs
+    restart: unless-stopped
+
+  tts:
+    build:
+      context: ./voice/tts
+    ports:
+      - "9002:9002"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+      - ./logs:/logs
+    restart: unless-stopped
+
